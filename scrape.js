@@ -46,7 +46,7 @@ const fs = require('fs');
     frames: [
       {
         text: finalCount,
-        icon: "i2867"
+        icon: "i4506"
       }
     ]
   };
