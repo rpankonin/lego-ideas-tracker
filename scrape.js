@@ -1,3 +1,4 @@
+
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -16,7 +17,9 @@ const fs = require('fs');
 
   // Hide webdriver flag from AWS WAF bot detection
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    Object.defineProperty(navigator, 'webdriver', {
+      get: () => false
+    });
   });
 
   const targetUrl = 'https://ideas.lego.com/product-ideas/cd613f12-a3cf-4fc1-90f1-9a2159fd908b';
@@ -26,28 +29,28 @@ const fs = require('fs');
     timeout: 60000
   });
 
-  // Wait 10 seconds for any security challenge & supporter counter to render
+  // Wait for the security challenge and supporter counter to render
   await page.waitForTimeout(10000);
 
-  const bodyText = await page.evaluate(() => document.body.innerText);
-  const html = await page.content();
+  // Read the supporter count directly from LEGO's counter
+  const count = await page.locator('[data-testid="fancy-counter"]')
+    .getAttribute('data-value');
 
-  const match = html.match(/\\?"(?:supportersCount|supporterCount|supportCount)\\?"\s*:\s*(\d+)/i) ||
-                bodyText.match(/([\d,]+)\s*Supporters/i);
+  const finalCount = count || 'Err';
 
-  const count = match ? match[1].replace(/,/g, '') : 'Err';
   console.log('Page title:', await page.title());
-  console.log('Extracted count:', count);
+  console.log('Extracted count:', finalCount);
 
   const payload = {
     frames: [
       {
-        text: count,
+        text: finalCount,
         icon: "i2867"
       }
     ]
   };
 
   fs.writeFileSync('count.json', JSON.stringify(payload, null, 2));
+
   await browser.close();
 })();
