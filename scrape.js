@@ -34,6 +34,7 @@ const fs = require('fs');
 
   // Read the supporter count directly from LEGO's counter
   const count = await page.locator('[data-testid="fancy-counter"]')
+    .first
     .getAttribute('data-value');
 
   const finalCount = count || 'Err';
