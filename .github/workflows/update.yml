@@ -1,9 +1,10 @@
+
 name: Update LEGO Supporters
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # Runs every 5 minutes
-  workflow_dispatch:      # Lets you run it manually to test
+    - cron: '2-59/5 * * * *' # Every 5 minutes, offset from the hour
+  workflow_dispatch: # Allows manual testing
 
 permissions:
   contents: write
@@ -11,6 +12,7 @@ permissions:
 jobs:
   scrape:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +32,6 @@ jobs:
       - name: Commit updated count.json
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add count.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update count" && git push)
